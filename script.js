@@ -1,5 +1,5 @@
-// Helper function to generate temporary SVG character cards until you upload real images
-function makeCard(emoji, bgColor) {
+// Fallback SVG card in case a player's internet drops or an API is slow
+function makeFallbackCard(emoji, bgColor) {
   const svg = `<svg xmlns="http://w3.org" width="200" height="200">
     <rect width="100%" height="100%" fill="${bgColor}"/>
     <text x="50%" y="55%" font-size="90" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
@@ -7,15 +7,54 @@ function makeCard(emoji, bgColor) {
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
 
+// Cache API data so the game loads fast after the first fetch
+let superheroCache = null;
+let hpCache = null;
+
+async function fetchCharacterImage(apiType, searchName) {
+  try {
+    if (apiType === "anime") {
+      const res = await fetch(`https://jikan.moe{encodeURIComponent(searchName)}&limit=1`);
+      const data = await res.json();
+      if (data.data && data.data.length > 0) {
+        return data.data[0].images.jpg.image_url;
+      }
+    } 
+    else if (apiType === "superhero") {
+      if (!superheroCache) {
+        const res = await fetch("https://jsdelivr.net");
+        superheroCache = await res.json();
+      }
+      const match = superheroCache.find(hero => hero.name.toLowerCase() === searchName.toLowerCase());
+      if (match && match.images) {
+        return match.images.md;
+      }
+    } 
+    else if (apiType === "hp") {
+      if (!hpCache) {
+        const res = await fetch("https://onrender.com");
+        hpCache = await res.json();
+      }
+      const match = hpCache.find(char => char.name.toLowerCase().includes(searchName.toLowerCase()));
+      if (match && match.image) {
+        return match.image;
+      }
+    }
+  } catch (error) {
+    console.log("Image fetch failed, using fallback card:", error);
+  }
+  return makeFallbackCard("❓", "#1e293b");
+}
+
 // ==========================================
-// EXPANDABLE QUIZ DATABASE
-// Add new Anime, Marvel, Harry Potter, or Series titles below!
+// QUIZ DATABASE (JUST TYPE CHARACTER NAMES!)
 // ==========================================
 const quizData = {
   "Anime": {
     "Dragon Ball Super": [
       {
-        image: makeCard("🥋", "#f97316"), // Replace with "images/goku.png"
+        apiType: "anime",
+        searchName: "Son Goku",
         question: "Who is this character, and what is his true race/being?",
         options: [
           "Goku — Saiyan (from Planet Vegeta)",
@@ -27,7 +66,8 @@ const quizData = {
         reveal: "Son Goku! A Saiyan raised on Earth who unlocked Ultra Instinct."
       },
       {
-        image: makeCard("👾", "#7e22ce"),
+        apiType: "anime",
+        searchName: "Cell",
         question: "Which major villain absorbed Androids 17 and 18 to reach his Perfect Form?",
         options: ["Majin Buu", "Cell", "Jiren", "Goku Black"],
         answer: 1,
@@ -36,7 +76,8 @@ const quizData = {
     ],
     "Naruto Shippuden": [
       {
-        image: makeCard("🦊", "#eab308"),
+        apiType: "anime",
+        searchName: "Naruto Uzumaki",
         question: "What power is sealed inside this main character?",
         options: [
           "One-Tailed Shukaku",
@@ -50,7 +91,8 @@ const quizData = {
     ],
     "My Hero Academia": [
       {
-        image: makeCard("⚡", "#16a34a"),
+        apiType: "anime",
+        searchName: "Izuku Midoriya",
         question: "Who is this main character, and what Quirk did he inherit?",
         options: [
           "Izuku Midoriya — One For All",
@@ -67,7 +109,8 @@ const quizData = {
   "Marvel Movies & Series": {
     "Spider-Man: No Way Home": [
       {
-        image: makeCard("🕷️", "#dc2626"), // Replace with "images/spiderman.png"
+        apiType: "superhero",
+        searchName: "Spider-Man",
         question: "Who is this hero, and how did he get his powers?",
         options: [
           "Peter Parker — Bitten by a radioactive spider",
@@ -79,7 +122,8 @@ const quizData = {
         reveal: "Peter Parker (Spider-Man)! Possesses spider-sense, wall-crawling, and super agility."
       },
       {
-        image: makeCard("🎃", "#15803d"),
+        apiType: "superhero",
+        searchName: "Green Goblin",
         question: "Which classic Spider-Man villain uses a glider and Pumpkin Bombs?",
         options: ["Doctor Octopus", "Electro", "Green Goblin (Norman Osborn)", "Sandman"],
         answer: 2,
@@ -88,7 +132,8 @@ const quizData = {
     ],
     "Iron Man": [
       {
-        image: makeCard("🤖", "#b91c1c"),
+        apiType: "superhero",
+        searchName: "Iron Man",
         question: "What keeps shrapnel from reaching Tony Stark's heart and powers his suit?",
         options: ["The Tesseract", "The Arc Reactor", "Vibranium Core", "Pym Particles"],
         answer: 1,
@@ -97,7 +142,8 @@ const quizData = {
     ],
     "The Incredible Hulk": [
       {
-        image: makeCard("💪", "#166534"),
+        apiType: "superhero",
+        searchName: "Hulk",
         question: "What triggers Bruce Banner's transformation into the Hulk?",
         options: ["Full Moon", "Extreme Anger or Stress", "Touching Vibranium", "Magic Spells"],
         answer: 1,
@@ -109,7 +155,8 @@ const quizData = {
   "Harry Potter": {
     "The Philosopher's Stone": [
       {
-        image: makeCard("⚡", "#1d4ed8"), // Replace with "images/harry.png"
+        apiType: "hp",
+        searchName: "Harry Potter",
         question: "Who is this boy wizard, and what kind of magical being is he?",
         options: [
           "Harry Potter — Half-Blood Wizard",
@@ -123,37 +170,12 @@ const quizData = {
     ],
     "The Deathly Hallows": [
       {
-        image: makeCard("🐍", "#0f172a"),
+        apiType: "hp",
+        searchName: "Lord Voldemort",
         question: "Which dark villain split his soul into seven Horcruxes to become immortal?",
         options: ["Severus Snape", "Lord Voldemort (Tom Riddle)", "Lucius Malfoy", "Bellatrix Lestrange"],
         answer: 1,
         reveal: "Lord Voldemort! Dark wizard who feared death above all else."
-      }
-    ]
-  },
-
-  "Other Powered Series": {
-    "The Boys": [
-      {
-        image: makeCard("🦸", "#1e40af"),
-        question: "Who is the corrupt, laser-eyed leader of The Seven?",
-        options: ["Homelander", "Billy Butcher", "Soldier Boy", "A-Train"],
-        answer: 0,
-        reveal: "Homelander! Created in a Vought lab with Compound V."
-      }
-    ],
-    "Avatar: The Last Airbender": [
-      {
-        image: makeCard("🌪️", "#0284c7"),
-        question: "Who is this character, and what makes him unique?",
-        options: [
-          "Aang — The Avatar who can bend all 4 elements",
-          "Zuko — Fire Nation Prince",
-          "Sokka — Non-bender strategist",
-          "Toph — Blind Earthbender"
-        ],
-        answer: 0,
-        reveal: "Avatar Aang! The last surviving Air Nomad capable of mastering Air, Water, Earth, and Fire."
       }
     ]
   }
@@ -212,21 +234,19 @@ function startQuiz(franchise, title) {
   loadQuestion();
 }
 
-function loadQuestion() {
+async function loadQuestion() {
   const q = currentQuestions[currentIndex];
   document.getElementById("question-counter").textContent = `${currentIndex + 1} / ${currentQuestions.length}`;
   document.getElementById("question-text").textContent = q.question;
 
-  // Reset Silhouette
+  // Reset Silhouette & Show Loading Placeholder
   const img = document.getElementById("character-img");
-  img.src = q.image;
+  img.src = makeFallbackCard("⏳", "#0f172a");
   img.className = "silhouette";
   document.getElementById("mystery-badge").style.display = "block";
-
-  // Hide Reveal Box
   document.getElementById("reveal-box").classList.add("hidden");
 
-  // Render Options
+  // Render Options immediately so player doesn't wait
   const optionsContainer = document.getElementById("options-container");
   optionsContainer.innerHTML = "";
   q.options.forEach((opt, idx) => {
@@ -236,6 +256,10 @@ function loadQuestion() {
     btn.onclick = () => checkAnswer(idx, btn);
     optionsContainer.appendChild(btn);
   });
+
+  // Automatically fetch character portrait in the background
+  const fetchedUrl = await fetchCharacterImage(q.apiType, q.searchName);
+  img.src = fetchedUrl;
 }
 
 function checkAnswer(selectedIndex, clickedBtn) {
@@ -252,35 +276,12 @@ function checkAnswer(selectedIndex, clickedBtn) {
     streak += 1;
     statusEl.textContent = "✅ Correct! Character Revealed:";
     statusEl.style.color = "#22c55e";
-
-    // REVEAL FULL PICTURE ON RIGHT GUESS
-    img.className = "revealed";
-    document.getElementById("mystery-badge").style.display = "none";
   } else {
     clickedBtn.classList.add("wrong");
     allBtns[q.answer].classList.add("correct");
     streak = 0;
     statusEl.textContent = "❌ Wrong! Character Revealed:";
     statusEl.style.color = "#ef4444";
-
-    // Also reveal picture so player learns who it was
-    img.className = "revealed";
-    document.getElementById("mystery-badge").style.display = "none";
   }
 
-  document.getElementById("score").textContent = score;
-  document.getElementById("streak").textContent = streak;
-  document.getElementById("reveal-details").textContent = q.reveal;
-  document.getElementById("reveal-box").classList.remove("hidden");
-}
-
-function nextQuestion() {
-  currentIndex++;
-  if (currentIndex < currentQuestions.length) {
-    loadQuestion();
-  } else {
-    document.getElementById("final-score").textContent = score;
-    switchScreen("result-screen");
-  }
-}
-
+  // Reveal full unblurred character picture
