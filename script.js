@@ -14,7 +14,7 @@ let hpCache = null;
 async function fetchCharacterImage(apiType, searchName) {
   try {
     if (apiType === "anime") {
-      const res = await fetch(`https://jikan.moe{encodeURIComponent(searchName)}&limit=1`);
+      const res = await fetch("https://jikan.moe" + encodeURIComponent(searchName) + "&limit=1");
       const data = await res.json();
       if (data.data && data.data.length > 0) {
         return data.data[0].images.jpg.image_url;
@@ -47,7 +47,7 @@ async function fetchCharacterImage(apiType, searchName) {
 }
 
 // ==========================================
-// QUIZ DATABASE (JUST TYPE CHARACTER NAMES!)
+// QUIZ DATABASE
 // ==========================================
 const quizData = {
   "Anime": {
@@ -218,7 +218,7 @@ function showTitles(franchise) {
   Object.keys(quizData[franchise]).forEach(title => {
     const btn = document.createElement("button");
     btn.className = "category-btn";
-    btn.textContent = `${title} (${quizData[franchise][title].length} Qs)`;
+    btn.textContent = title + " (" + quizData[franchise][title].length + " Qs)";
     btn.onclick = () => startQuiz(franchise, title);
     list.appendChild(btn);
   });
@@ -236,7 +236,7 @@ function startQuiz(franchise, title) {
 
 async function loadQuestion() {
   const q = currentQuestions[currentIndex];
-  document.getElementById("question-counter").textContent = `${currentIndex + 1} / ${currentQuestions.length}`;
+  document.getElementById("question-counter").textContent = (currentIndex + 1) + " / " + currentQuestions.length;
   document.getElementById("question-text").textContent = q.question;
 
   // Reset Silhouette & Show Loading Placeholder
