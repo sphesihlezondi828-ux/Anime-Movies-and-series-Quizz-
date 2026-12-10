@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiverse Fandom Quiz</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1>⚡ Multiverse Quiz</h1>
+      <div class="score-bar">
+        <span>Score: <strong id="score">0</strong></span>
+        <span>Streak: <strong id="streak">0</strong>🔥</span>
+      </div>
+    </header>
+
+    <!-- STEP 1: SELECT FRANCHISE -->
+    <section id="franchise-screen" class="screen active">
+      <h2>Choose a Universe</h2>
+      <div id="franchise-list" class="grid-list"></div>
+    </section>
+
+    <!-- STEP 2: SELECT SPECIFIC TITLE (ANIME / MOVIE / SERIES) -->
+    <section id="title-screen" class="screen">
+      <button class="back-btn" onclick="showFranchises()">← Back to Universes</button>
+      <h2 id="selected-franchise-title">Select Title</h2>
+      <div id="title-list" class="grid-list"></div>
+    </section>
+
+    <!-- STEP 3: QUIZ & CHARACTER REVEAL SCREEN -->
+    <section id="quiz-screen" class="screen">
+      <div class="quiz-top">
+        <button class="back-btn" onclick="showTitles(currentFranchise)">← Change Title</button>
+        <span id="question-counter">1 / 3</span>
+      </div>
+
+      <h3 id="quiz-title-header">Title Name</h3>
+
+      <!-- Silhouette to Full Picture Box -->
+      <div class="character-box">
+        <img id="character-img" src="" alt="Mystery Character" class="silhouette" />
+        <span id="mystery-badge" class="badge">WHO IS THIS?</span>
+      </div>
+
+      <p id="question-text" class="question-text"></p>
+
+      <div id="options-container" class="options-list"></div>
+
+      <!-- Reveal Info Box (Shows after guessing) -->
+      <div id="reveal-box" class="reveal-box hidden">
+        <h4 id="reveal-status"></h4>
+        <p id="reveal-details"></p>
+        <button id="next-btn" class="primary-btn" onclick="nextQuestion()">Next Question →</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: RESULTS SCREEN -->
+    <section id="result-screen" class="screen">
+      <h2>Round Complete!</h2>
+      <p class="final-score">You scored <strong id="final-score">0</strong> points!</p>
+      <button class="primary-btn" onclick="showFranchises()">Play Another Title</button>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
