@@ -1,47 +1,51 @@
-// Fallback SVG card in case a player's internet drops or an API is slow
+// Fallback SVG card if internet is slow
 function makeFallbackCard(emoji, bgColor) {
-  const svg = `<svg xmlns="http://w3.org" width="200" height="200">
-    <rect width="100%" height="100%" fill="${bgColor}"/>
-    <text x="50%" y="55%" font-size="90" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
-  </svg>`;
+  const svg = '<svg xmlns="http://w3.org" width="200" height="200">' +
+    '<rect width="100%" height="100%" fill="' + bgColor + '"/>' +
+    '<text x="50%" y="55%" font-size="90" text-anchor="middle" dominant-baseline="middle">' + emoji + '</text>' +
+    '</svg>';
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
 
-// Cache API data so the game loads fast after the first fetch
 let superheroCache = null;
 let hpCache = null;
 
 async function fetchCharacterImage(apiType, searchName) {
   try {
     if (apiType === "anime") {
-      const res = await fetch("https://jikan.moe" + encodeURIComponent(searchName) + "&limit=1");
+      const animeUrl = "https://jikan.moe" + encodeURIComponent(searchName) + "&limit=1";
+      const res = await fetch(animeUrl);
       const data = await res.json();
       if (data.data && data.data.length > 0) {
         return data.data[0].images.jpg.image_url;
       }
-    } 
-    else if (apiType === "superhero") {
+    } else if (apiType === "superhero") {
       if (!superheroCache) {
-        const res = await fetch("https://jsdelivr.net");
+        const heroUrl = "https://jsdelivr.net";
+        const res = await fetch(heroUrl);
         superheroCache = await res.json();
       }
-      const match = superheroCache.find(hero => hero.name.toLowerCase() === searchName.toLowerCase());
+      const match = superheroCache.find(function(hero) {
+        return hero.name.toLowerCase() === searchName.toLowerCase();
+      });
       if (match && match.images) {
         return match.images.md;
       }
-    } 
-    else if (apiType === "hp") {
+    } else if (apiType === "hp") {
       if (!hpCache) {
-        const res = await fetch("https://onrender.com");
+        const hpUrl = "https://onrender.com";
+        const res = await fetch(hpUrl);
         hpCache = await res.json();
       }
-      const match = hpCache.find(char => char.name.toLowerCase().includes(searchName.toLowerCase()));
+      const match = hpCache.find(function(char) {
+        return char.name.toLowerCase().includes(searchName.toLowerCase());
+      });
       if (match && match.image) {
         return match.image;
       }
     }
   } catch (error) {
-    console.log("Image fetch failed, using fallback card:", error);
+    console.log("Image fetch failed:", error);
   }
   return makeFallbackCard("❓", "#1e293b");
 }
@@ -192,18 +196,22 @@ let currentQuestions = [];
 let currentIndex = 0;
 
 function switchScreen(screenId) {
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".screen").forEach(function(s) {
+    s.classList.remove("active");
+  });
   document.getElementById(screenId).classList.add("active");
 }
 
 function showFranchises() {
   const list = document.getElementById("franchise-list");
   list.innerHTML = "";
-  Object.keys(quizData).forEach(franchise => {
+  Object.keys(quizData).forEach(function(franchise) {
     const btn = document.createElement("button");
     btn.className = "category-btn";
     btn.textContent = franchise;
-    btn.onclick = () => showTitles(franchise);
+    btn.onclick = function() {
+      showTitles(franchise);
+    };
     list.appendChild(btn);
   });
   switchScreen("franchise-screen");
@@ -215,11 +223,13 @@ function showTitles(franchise) {
   const list = document.getElementById("title-list");
   list.innerHTML = "";
 
-  Object.keys(quizData[franchise]).forEach(title => {
+  Object.keys(quizData[franchise]).forEach(function(title) {
     const btn = document.createElement("button");
     btn.className = "category-btn";
     btn.textContent = title + " (" + quizData[franchise][title].length + " Qs)";
-    btn.onclick = () => startQuiz(franchise, title);
+    btn.onclick = function() {
+      startQuiz(franchise, title);
+    };
     list.appendChild(btn);
   });
   switchScreen("title-screen");
@@ -239,25 +249,24 @@ async function loadQuestion() {
   document.getElementById("question-counter").textContent = (currentIndex + 1) + " / " + currentQuestions.length;
   document.getElementById("question-text").textContent = q.question;
 
-  // Reset Silhouette & Show Loading Placeholder
   const img = document.getElementById("character-img");
   img.src = makeFallbackCard("⏳", "#0f172a");
   img.className = "silhouette";
   document.getElementById("mystery-badge").style.display = "block";
   document.getElementById("reveal-box").classList.add("hidden");
 
-  // Render Options immediately so player doesn't wait
   const optionsContainer = document.getElementById("options-container");
   optionsContainer.innerHTML = "";
-  q.options.forEach((opt, idx) => {
+  q.options.forEach(function(opt, idx) {
     const btn = document.createElement("button");
     btn.className = "option-btn";
     btn.textContent = opt;
-    btn.onclick = () => checkAnswer(idx, btn);
+    btn.onclick = function() {
+      checkAnswer(idx, btn);
+    };
     optionsContainer.appendChild(btn);
   });
 
-  // Automatically fetch character portrait in the background
   const fetchedUrl = await fetchCharacterImage(q.apiType, q.searchName);
   img.src = fetchedUrl;
 }
@@ -265,7 +274,9 @@ async function loadQuestion() {
 function checkAnswer(selectedIndex, clickedBtn) {
   const q = currentQuestions[currentIndex];
   const allBtns = document.querySelectorAll(".option-btn");
-  allBtns.forEach(b => b.disabled = true);
+  allBtns.forEach(function(b) {
+    b.disabled = true;
+  });
 
   const img = document.getElementById("character-img");
   const statusEl = document.getElementById("reveal-status");
@@ -284,4 +295,4 @@ function checkAnswer(selectedIndex, clickedBtn) {
     statusEl.style.color = "#ef4444";
   }
 
-  // Reveal full unblurred character picture
+  img.className = "revealed";
