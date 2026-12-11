@@ -1,4 +1,3 @@
-// Fallback SVG card if internet is slow
 function makeFallbackCard(emoji, bgColor) {
   const svg = '<svg xmlns="http://w3.org" width="200" height="200">' +
     '<rect width="100%" height="100%" fill="' + bgColor + '"/>' +
@@ -50,9 +49,6 @@ async function fetchCharacterImage(apiType, searchName) {
   return makeFallbackCard("❓", "#1e293b");
 }
 
-// ==========================================
-// QUIZ DATABASE
-// ==========================================
 const quizData = {
   "Anime": {
     "Dragon Ball Super": [
@@ -185,9 +181,6 @@ const quizData = {
   }
 };
 
-// ==========================================
-// GAME LOGIC
-// ==========================================
 let score = 0;
 let streak = 0;
 let currentFranchise = "";
@@ -296,3 +289,8 @@ function checkAnswer(selectedIndex, clickedBtn) {
   }
 
   img.className = "revealed";
+  document.getElementById("mystery-badge").style.display = "none";
+
+  document.getElementById("score").textContent = score;
+  document.getElementById("streak").textContent = streak;
+  document.getElementById("reveal-details").textContent = q.reveal;
