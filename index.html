@@ -4,7 +4,234 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Multiverse Fandom Quiz</title>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      color: #38bdf8;
+    }
+
+    .score-bar {
+      display: flex;
+      gap: 12px;
+      font-size: 0.95rem;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .grid-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .category-btn {
+      background: #334155;
+      color: #fff;
+      border: 2px solid #475569;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.2s;
+    }
+
+    .category-btn:hover {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .back-btn {
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    #quiz-title-header {
+      text-align: center;
+      color: #fbbf24;
+      margin-bottom: 12px;
+    }
+
+    .character-box {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 16px auto;
+      background: #0f172a;
+      border-radius: 16px;
+      border: 2px solid #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .character-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: filter 0.6s ease, transform 0.6s ease;
+    }
+
+    .silhouette {
+      filter: blur(18px) brightness(0.6);
+      transform: scale(1.1);
+    }
+
+    .revealed {
+      filter: none;
+      transform: scale(1);
+    }
+
+    .badge {
+      position: absolute;
+      bottom: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #38bdf8;
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .question-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.2s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #475569;
+    }
+
+    .option-btn.correct {
+      background: #16a34a;
+      border-color: #22c55e;
+    }
+
+    .option-btn.wrong {
+      background: #dc2626;
+      border-color: #ef4444;
+    }
+
+    .reveal-box {
+      margin-top: 16px;
+      padding: 14px;
+      background: #0f172a;
+      border-radius: 12px;
+      border-left: 4px solid #38bdf8;
+    }
+
+    .reveal-box.hidden {
+      display: none;
+    }
+
+    .reveal-box h4 {
+      margin-bottom: 6px;
+      color: #38bdf8;
+    }
+
+    .reveal-box p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: #0284c7;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .final-score {
+      text-align: center;
+      font-size: 1.2rem;
+      margin: 20px 0;
+    }
+  </style>
 </head>
 <body>
   <div class="app-container">
@@ -16,20 +243,17 @@
       </div>
     </header>
 
-    <!-- STEP 1: SELECT FRANCHISE -->
     <section id="franchise-screen" class="screen active">
       <h2>Choose a Universe</h2>
       <div id="franchise-list" class="grid-list"></div>
     </section>
 
-    <!-- STEP 2: SELECT SPECIFIC TITLE (ANIME / MOVIE / SERIES) -->
     <section id="title-screen" class="screen">
       <button class="back-btn" onclick="showFranchises()">← Back to Universes</button>
       <h2 id="selected-franchise-title">Select Title</h2>
       <div id="title-list" class="grid-list"></div>
     </section>
 
-    <!-- STEP 3: QUIZ & CHARACTER REVEAL SCREEN -->
     <section id="quiz-screen" class="screen">
       <div class="quiz-top">
         <button class="back-btn" onclick="showTitles(currentFranchise)">← Change Title</button>
@@ -38,7 +262,6 @@
 
       <h3 id="quiz-title-header">Title Name</h3>
 
-      <!-- Silhouette to Full Picture Box -->
       <div class="character-box">
         <img id="character-img" src="" alt="Mystery Character" class="silhouette" />
         <span id="mystery-badge" class="badge">WHO IS THIS?</span>
@@ -48,7 +271,6 @@
 
       <div id="options-container" class="options-list"></div>
 
-      <!-- Reveal Info Box (Shows after guessing) -->
       <div id="reveal-box" class="reveal-box hidden">
         <h4 id="reveal-status"></h4>
         <p id="reveal-details"></p>
@@ -56,7 +278,6 @@
       </div>
     </section>
 
-    <!-- STEP 4: RESULTS SCREEN -->
     <section id="result-screen" class="screen">
       <h2>Round Complete!</h2>
       <p class="final-score">You scored <strong id="final-score">0</strong> points!</p>
@@ -64,6 +285,101 @@
     </section>
   </div>
 
-  <script src="script.js"></script>
-</body>
-</html>
+  <script>
+    function makeFallbackCard(emoji, bgColor) {
+      const svg = '<svg xmlns="http://w3.org" width="200" height="200">' +
+        '<rect width="100%" height="100%" fill="' + bgColor + '"/>' +
+        '<text x="50%" y="55%" font-size="90" text-anchor="middle" dominant-baseline="middle">' + emoji + '</text>' +
+        '</svg>';
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    let superheroCache = null;
+    let hpCache = null;
+
+    async function fetchCharacterImage(apiType, searchName) {
+      try {
+        if (apiType === "anime") {
+          const res = await fetch("https://jikan.moe" + encodeURIComponent(searchName) + "&limit=1");
+          const data = await res.json();
+          if (data.data && data.data.length > 0) {
+            return data.data[0].images.jpg.image_url;
+          }
+        } else if (apiType === "superhero") {
+          if (!superheroCache) {
+            const res = await fetch("https://jsdelivr.net");
+            superheroCache = await res.json();
+          }
+          const match = superheroCache.find(function(hero) {
+            return hero.name.toLowerCase() === searchName.toLowerCase();
+          });
+          if (match && match.images) {
+            return match.images.md;
+          }
+        } else if (apiType === "hp") {
+          if (!hpCache) {
+            const res = await fetch("https://onrender.com");
+            hpCache = await res.json();
+          }
+          const match = hpCache.find(function(char) {
+            return char.name.toLowerCase().includes(searchName.toLowerCase());
+          });
+          if (match && match.image) {
+            return match.image;
+          }
+        }
+      } catch (error) {
+        console.log("Image fetch failed:", error);
+      }
+      return makeFallbackCard("❓", "#1e293b");
+    }
+
+    const quizData = {
+      "Anime": {
+        "Dragon Ball Super": [
+          {
+            apiType: "anime",
+            searchName: "Son Goku",
+            question: "Who is this character, and what is his true race/being?",
+            options: [
+              "Goku — Saiyan (from Planet Vegeta)",
+              "Piccolo — Namekian",
+              "Frieza — Frost Demon",
+              "Beerus — God of Destruction"
+            ],
+            answer: 0,
+            reveal: "Son Goku! A Saiyan raised on Earth who unlocked Ultra Instinct."
+          },
+          {
+            apiType: "anime",
+            searchName: "Cell",
+            question: "Which major villain absorbed Androids 17 and 18 to reach his Perfect Form?",
+            options: ["Majin Buu", "Cell", "Jiren", "Goku Black"],
+            answer: 1,
+            reveal: "Perfect Cell! A bio-android created by Dr. Gero."
+          }
+        ],
+        "Naruto Shippuden": [
+          {
+            apiType: "anime",
+            searchName: "Naruto Uzumaki",
+            question: "What power is sealed inside this main character?",
+            options: [
+              "One-Tailed Shukaku",
+              "Nine-Tailed Fox (Kurama)",
+              "Eight-Tailed Gyuki",
+              "Ten-Tails"
+            ],
+            answer: 1,
+            reveal: "Naruto Uzumaki! Jinchuriki of Kurama, the Nine-Tailed Fox."
+          }
+        ],
+        "My Hero Academia": [
+          {
+            apiType: "anime",
+            searchName: "Izuku Midoriya",
+            question: "Who is this main character, and what Quirk did he inherit?",
+            options: [
+              "Izuku Midoriya — One For All",
+              "Katsuki Bakugo — Explosion",
+              "Tomura Shigaraki — Decay",
