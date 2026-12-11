@@ -300,14 +300,16 @@
     async function fetchCharacterImage(apiType, searchName) {
       try {
         if (apiType === "anime") {
-          const res = await fetch("https://jikan.moe" + encodeURIComponent(searchName) + "&limit=1");
+          const animeEndpoint = "https://jikan.moe" + encodeURIComponent(searchName) + "&limit=1";
+          const res = await fetch(animeEndpoint);
           const data = await res.json();
           if (data.data && data.data.length > 0) {
             return data.data[0].images.jpg.image_url;
           }
         } else if (apiType === "superhero") {
           if (!superheroCache) {
-            const res = await fetch("https://jsdelivr.net");
+            const heroEndpoint = "https://jsdelivr.net";
+            const res = await fetch(heroEndpoint);
             superheroCache = await res.json();
           }
           const match = superheroCache.find(function(hero) {
@@ -318,7 +320,8 @@
           }
         } else if (apiType === "hp") {
           if (!hpCache) {
-            const res = await fetch("https://onrender.com");
+            const hpEndpoint = "https://onrender.com";
+            const res = await fetch(hpEndpoint);
             hpCache = await res.json();
           }
           const match = hpCache.find(function(char) {
@@ -380,6 +383,3 @@
             searchName: "Izuku Midoriya",
             question: "Who is this main character, and what Quirk did he inherit?",
             options: [
-              "Izuku Midoriya — One For All",
-              "Katsuki Bakugo — Explosion",
-              "Tomura Shigaraki — Decay",
